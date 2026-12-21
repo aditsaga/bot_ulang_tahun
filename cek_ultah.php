@@ -57,6 +57,8 @@ $ucapanTeddy = [
 
 $ucapanBuAnggia = "Kami mengucapkan selamat ulang tahun kepada:\n\n**Bu Anggia Dini Marsaroha Boru Panggabean Simorangkir**\n\nSemoga kesehatan dan kebahagiaan selalu menyertai, serta semoga segalanya dilancarkan! 🎉";
 
+$ucapanBerliyandy = "Untuk **Mba Berliyandy Taurusti R** 🤍\n\nKenanganmu akan selalu hidup dan menyertai kami. Semoga Mba tenang di tempat baru yang indah dan damai. Doa kami selalu menyertaimu.";
+
 // -------------------------
 
 
@@ -70,6 +72,7 @@ $jamSekarang = (int)date('H'); // Ambil jam (0-23)
 $yangUlangTahun = [];
 $yangUlangTahunTeddy = false;
 $yangUlangTahunBuAnggia = false;
+$yangUlangTahunBerliyandy = false;
 $adityaPratama = false;
 
 foreach ($daftarUlangTahun as $tanggal => $nama) {
@@ -80,6 +83,8 @@ foreach ($daftarUlangTahun as $tanggal => $nama) {
             $yangUlangTahunTeddy = true;
         } elseif ($nama === 'Aditya Pratama') {
             $adityaPratama = true;
+        } elseif ($nama === 'Mba Berliyandy Taurusti R') {
+            $yangUlangTahunBerliyandy = true;
         } else {
             $yangUlangTahun[] = $nama;
         }
@@ -92,8 +97,8 @@ if ($mode === 'VOICE_ONLY') {
     handleVoiceOnlyMode($adityaPratama, $jamSekarang, $token, $groupID);
 } else {
     // MODE NORMAL: Mengirim semua ucapan ulang tahun (kecuali Aditya yang voice-only)
-    handleNormalMode($yangUlangTahun, $yangUlangTahunTeddy, $yangUlangTahunBuAnggia, $adityaPratama,
-                     $jamSekarang, $token, $groupID, $ucapanUmum, $ucapanTeddy, $ucapanBuAnggia);
+    handleNormalMode($yangUlangTahun, $yangUlangTahunTeddy, $yangUlangTahunBuAnggia, $yangUlangTahunBerliyandy, $adityaPratama,
+                     $jamSekarang, $token, $groupID, $ucapanUmum, $ucapanTeddy, $ucapanBuAnggia, $ucapanBerliyandy);
 }
 
 // -------------------------
@@ -115,10 +120,17 @@ function handleVoiceOnlyMode($adityaPratama, $jamSekarang, $token, $groupID) {
  * MODE NORMAL: Mengirim semua ucapan ulang tahun (06:00 WIB)
  * Untuk semua orang kecuali Aditya (yang menunggu jam 10)
  */
-function handleNormalMode($yangUlangTahun, $yangUlangTahunTeddy, $yangUlangTahunBuAnggia, $adityaPratama,
-                          $jamSekarang, $token, $groupID, $ucapanUmum, $ucapanTeddy, $ucapanBuAnggia) {
+function handleNormalMode($yangUlangTahun, $yangUlangTahunTeddy, $yangUlangTahunBuAnggia, $yangUlangTahunBerliyandy, $adityaPratama,
+                          $jamSekarang, $token, $groupID, $ucapanUmum, $ucapanTeddy, $ucapanBuAnggia, $ucapanBerliyandy) {
 
     $adaYangDikirim = false;
+
+    // Jika Mba Berliyandy terdeteksi, kirim ucapan khusus mengenangnya
+    if ($yangUlangTahunBerliyandy) {
+        echo "[NORMAL MODE] Mba Berliyandy Taurusti terdeteksi. Mengirim ucapan khusus...\n";
+        kirimPesanTelegram($token, $groupID, $ucapanBerliyandy);
+        $adaYangDikirim = true;
+    }
 
     // Jika Bu Anggia berulang tahun, kirim ucapan khusus
     if ($yangUlangTahunBuAnggia) {
